@@ -1,10 +1,8 @@
 from flask import Flask, render_template, request, redirect
-import mysql.connector
+from database import get_db, init_db
 
 app = Flask(__name__)
-
-def get_db():
-    return mysql.connector.connect(host="localhost", user="root", password="pavi2007", database="digital_library")
+init_db()
 
 @app.route('/')
 def home():
@@ -16,11 +14,13 @@ def register():
         name = request.form['name']
         email = request.form['email']
         password = request.form['password']
-        db = get_db()
-        cur = db.cursor()
-        cur.execute("INSERT INTO users (name, email, password) VALUES (%s,%s,%s)", (name, email, password))
-        db.commit()
-        db.close()
+        conn = get_db()
+        try:
+            conn.execute("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", (name, email, password))
+            conn.commit()
+        except:
+            pass
+        conn.close()
         return "Registration Successful! <br><a href='/login'>Login Now</a>"
     return render_template('register.html')
 
@@ -29,68 +29,35 @@ def login():
     if request.method == 'POST':
         email = request.form['email']
         password = request.form['password']
-        db = get_db()
-        cur = db.cursor()
-        cur.execute("SELECT * FROM users WHERE email=%s AND password=%s", (email, password))
-        user = cur.fetchone()
-        db.close()
+        conn = get_db()
+        user = conn.execute("SELECT * FROM users WHERE email=? AND password=?", (email, password)).fetchone()
+        conn.close()
         if user:
             return redirect('/books')
-        return "Invalid Email or Password! <br><a href='/login'>Try Again</a>"
+        else:
+            return "Wrong Email / Password! <a href='/login'>Try Again</a>"
     return render_template('login.html')
 
 @app.route('/books')
 def books():
-    search = request.args.get('search', '')
-    db = get_db()
-    cur = db.cursor()
-    if search:
-        cur.execute("SELECT * FROM books WHERE title LIKE %s OR author LIKE %s", ('%'+search+'%', '%'+search+'%'))
-    else:
-        cur.execute("SELECT * FROM books")
-    all_books = cur.fetchall()
-    db.close()
+    conn = get_db()
+    all_books = conn.execute("SELECT * FROM books").fetchall()
+    conn.close()
     return render_template('books.html', books=all_books)
-
-@app.route('/borrow/<int:book_id>')
-def borrow_book(book_id):
-    db = get_db()
-    cur = db.cursor()
-    cur.execute("UPDATE books SET status='Borrowed' WHERE id=%s", (book_id,))
-    db.commit()
-    db.close()
-    return "Book Borrowed Successfully! <br><a href='/books'>Back to Books</a>"
-
-@app.route('/return/<int:book_id>')
-def return_book(book_id):
-    db = get_db()
-    cur = db.cursor()
-    cur.execute("UPDATE books SET status='Available' WHERE id=%s", (book_id,))
-    db.commit()
-    db.close()
-    return "Book Returned Successfully! <br><a href='/books'>Back to Books</a>"
 
 @app.route('/donate', methods=['GET', 'POST'])
 def donate():
     if request.method == 'POST':
         title = request.form['title']
         author = request.form['author']
-        donor = request.form['donor']
-        price = request.form['price']
-        db = get_db()
-        cur = db.cursor()
-        cur.execute("INSERT INTO books (title, author, donated_by, price, status) VALUES (%s,%s,%s,%s,'Available')", (title, author, donor, price))
-        db.commit()
-        db.close()
-        return "Thank You! Book Donated Successfully! <br><a href='/books'>View Books</a>"
+        price = request.form.get('price', 'Free')
+        donor = request.form.get('donor', 'Anonymous')
+        conn = get_db()
+        conn.execute("INSERT INTO books (title, author, price, donor) VALUES (?, ?, ?, ?)", (title, author, price, donor))
+        conn.commit()
+        conn.close()
+        return "Thank You! Book Donated! <br><a href='/books'>View Books</a>"
     return render_template('donate.html')
 
-@app.route('/buy/<int:book_id>')
-def buy_book(book_id):
-    db = get_db()
-    cur = db.cursor()
-    cur.execute("UPDATE books SET status='Sold' WHERE id=%s", (book_id,))
-    db.commit()
-    db.close()
-    return "Book Purchased Successfully! <br><a href='/books'>Back to Books</a>"
-    
+if __name__ == '__main__':
+    app.run(debug=True)
