@@ -1,66 +1,28 @@
 <!DOCTYPE html>
 <html>
-<head>
-<title>Books - Digital Library</title>
-<style>
-body { font-family: Arial; text-align: center; margin: 0; background: #f5f5f5; }
-nav { background: #2c3e50; padding: 15px; }
-nav a { color: white; text-decoration: none; margin: 0 12px; font-size: 17px; }
-nav a:hover { color: #f1c40f; }
-.container { margin-top: 30px; }
-.search-box { margin-bottom: 20px; }
-.search-box input { padding: 10px; width: 300px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; }
-.search-box button { padding: 10px 20px; background: #2c3e50; color: white; border: none; border-radius: 5px; cursor: pointer; }
-.book-card { background: white; width: 60%; margin: 15px auto; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px #ccc; text-align: left; }
-.free { color: green; font-weight: bold; font-size: 18px; }
-.price { color: #e67e22; font-weight: bold; font-size: 18px; }
-.btn { padding: 8px 15px; text-decoration: none; border-radius: 5px; color: white; font-size: 14px; }
-.borrow-btn { background: #27ae60; }
-.buy-btn { background: #e67e22; }
-.return-btn { background: #3498db; }
-</style>
-</head>
+<head><title>Books - Digital Library</title></head>
 <body>
-
-<nav>
-    <a href="/">Home</a>
-    <a href="/register">Register</a>
-    <a href="/login">Login</a>
-    <a href="/books">Books</a>
-    <a href="/donate">Donate Book</a>
-</nav>
-
-<div class="container">
-    <h2>📚 All Books</h2>
-    <p>Some books are Free, some books are Paid. Choose what you need!</p>
-
-    <form class="search-box" method="GET" action="/books">
-        <input type="text" name="search" placeholder="Search by Title or Author...">
-        <button type="submit">Search</button>
-    </form>
-
-    {% for book in books %}
-    <div class="book-card">
-        <h3>{{ book[1] }}</h3>
-        <p><b>Author:</b> {{ book[2] }} | <b>Status:</b> {{ book[3] }} | <b>Donated By:</b> {{ book[4] }}</p>
-
-        {% if book[5] == 0 %}
-            <p class="free">FREE BOOK</p>
-            <a class="btn borrow-btn" href="/borrow/{{ book[0] }}">Borrow Free</a>
-        {% else %}
-            <p class="price">Price: Rs. {{ book[5] }}</p>
-            <a class="btn buy-btn" href="/buy/{{ book[0] }}">Buy Now - Rs. {{ book[5] }}</a>
-        {% endif %}
-        <a class="btn return-btn" href="/return/{{ book[0] }}">Return</a>
-    </div>
-    {% endfor %}
-
-    {% if not books %}
-        <p>No books found.</p>
-    {% endif %}
-
-    <br><a href="/donate">Donate a Book</a>
+<h1>📚 Books List</h1>
+<a href="/">Home</a> | <a href="/donate">Donate Book</a>
+<hr>
+{% for book in books %}
+<div style="border:1px solid #ccc; padding:10px; margin:10px;">
+<h3>{{ book[1] }}</h3>
+<p>Author: {{ book[2] }}</p>
+<p>Price: 
+{% if book[3] == '0' or book[3] == 0 %}
+<b style="color:green;">FREE BOOK 🎉</b>
+{% else %}
+<b>Rs. {{ book[3] }}</b>
+{% endif %}
+</p>
+{% if book[3] == '0' or book[3] == 0 %}
+<button style="background:green; color:white;">Borrow Free</button>
+{% else %}
+<button style="background:blue; color:white;">Buy Now - Rs. {{ book[3] }}</button>
+{% endif %}
+<a href="/return/{{ book[0] }}"><button style="background:orange; color:white; margin-top:5px;">Return Book ↩️</button></a>
 </div>
-
+{% endfor %}
 </body>
 </html>
