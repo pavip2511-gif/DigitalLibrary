@@ -58,6 +58,26 @@ def donate():
         conn.close()
         return "Thank You! Book Donated! <br><a href='/books'>View Books</a>"
     return render_template('donate.html')
+@app.route('/buy/<int:book_id>')
+def buy(book_id):
+    conn = get_db()
+    try:
+        conn.execute("UPDATE books SET status='Sold' WHERE id=?", (book_id,))
+        conn.commit()
+    except:
+        pass
+    conn.close()
+    return "Book Bought Successfully! 🎉 <br><br><a href='/books'>Back to Books</a>"
 
+@app.route('/return/<int:book_id>')
+def return_book(book_id):
+    conn = get_db()
+    try:
+        conn.execute("UPDATE books SET status='Available' WHERE id=?", (book_id,))
+        conn.commit()
+    except:
+        pass
+    conn.close()
+    return "Book Returned Successfully! <br><br><a href='/books'>Back to Books</a>"
 if __name__ == '__main__':
     app.run(debug=True)
