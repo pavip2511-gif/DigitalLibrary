@@ -87,4 +87,10 @@ def donate():
 
 @app.route('/buy/<int:book_id>')
 def buy_book(book_id):
-    db = get_db
+    db = get_db()
+    cur = db.cursor()
+    cur.execute("UPDATE books SET status='Sold' WHERE id=%s", (book_id,))
+    db.commit()
+    db.close()
+    return "Book Purchased Successfully! <br><a href='/books'>Back to Books</a>"
+    
